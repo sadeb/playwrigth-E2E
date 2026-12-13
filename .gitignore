@@ -1,0 +1,11 @@
+# Variables de entorno locales (p. ej. PROJECTS_DIR)
+.env
+
+# Proyectos montados en el contenedor
+projects/
+
+# Artefactos generados por Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

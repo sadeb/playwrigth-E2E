@@ -1,0 +1,46 @@
+# Contenedor de Playwright para ejecutar pruebas E2E de distintos proyectos.
+#
+# Formas de uso:
+#   # 1) Contenedor persistente: levantar y entrar cuando se necesite
+#   docker compose up -d playwright
+#   docker compose exec playwright bash
+#   docker compose exec playwright npx playwright test
+#   docker compose exec playwright npx playwright show-report
+#
+#   # 2) Ejecución puntual: el contenedor se elimina al terminar
+#   docker compose run --rm playwright npx playwright test
+#
+#   # 3) Apuntar a otra carpeta con proyectos
+#   PROJECTS_DIR=/ruta/a/mis/proyectos docker compose up -d playwright
+#
+# Los proyectos deben estar en el directorio del host indicado por PROJECTS_DIR
+# (por defecto ./projects) y cada uno se trata como un subdirectorio:
+#   projects/proyecto-a/  ->  /workspaces/proyecto-a
+#   projects/proyecto-b/  ->  /workspaces/proyecto-b
+
+services:
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.66.0-noble
+    working_dir: /workspaces
+    command: sleep infinity
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+
+    # Ejecuta con el usuario del host para que test-results/, playwright-report/
+    # y demás artefactos no se creen con propietario root.
+    user: "${UID:-1000}:${GID:-1000}"
+
+    # Chromium puede fallar con un /dev/shm pequeño; ipc: host lo evita.
+    # Alternativa si no se quiere compartir el IPC del host: shm_size: "2gb"
+    ipc: host
+
+    environment:
+      HOME: /tmp
+      # La imagen oficial ya trae los navegadores instalados aquí.
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+      # Descomenta para activar el comportamiento de CI en tus configs:
+      # CI: "true"
+
+    volumes:
+      - ${PROJECTS_DIR:-./projects}:/workspaces
