@@ -4,6 +4,9 @@
 # Proyectos montados en el contenedor
 projects/
 
+# Scripts E2E de Playwright (no se versionan)
+e2e/
+
 # Artefactos generados por Playwright
 test-results/
 playwright-report/

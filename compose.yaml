@@ -13,10 +13,16 @@
 #   # 3) Apuntar a otra carpeta con proyectos
 #   PROJECTS_DIR=/ruta/a/mis/proyectos docker compose up -d playwright
 #
+#   # 4) Correr los scripts E2E de Playwright (carpeta ./e2e)
+#   docker compose exec playwright bash -c "cd /e2e && npx playwright test"
+#
 # Los proyectos deben estar en el directorio del host indicado por PROJECTS_DIR
 # (por defecto ./projects) y cada uno se trata como un subdirectorio:
 #   projects/proyecto-a/  ->  /workspaces/proyecto-a
 #   projects/proyecto-b/  ->  /workspaces/proyecto-b
+#
+# Los scripts de Playwright se guardan en E2E_DIR (por defecto ./e2e, ignorado
+# por git) y quedan montados en /e2e dentro del contenedor.
 
 services:
   playwright:
@@ -46,3 +52,6 @@ services:
       # Crea el directorio antes de levantar: si no existe, Docker lo crea
       # como root y el usuario del host no podrá escribir dentro.
       - ${PROJECTS_DIR:-./projects}:/workspaces
+      # Scripts E2E de Playwright. Créala antes de levantar (ya que está
+      # ignorada por git): mkdir -p e2e, para que no la cree Docker como root.
+      - ${E2E_DIR:-./e2e}:/e2e
