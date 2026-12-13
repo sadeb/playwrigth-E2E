@@ -36,11 +36,13 @@ services:
     ipc: host
 
     environment:
+      # HOME debe ser escribible al correr como usuario no root.
+      # (PLAYWRIGHT_BROWSERS_PATH=/ms-playwright ya lo define la imagen.)
       HOME: /tmp
-      # La imagen oficial ya trae los navegadores instalados aquí.
-      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
       # Descomenta para activar el comportamiento de CI en tus configs:
       # CI: "true"
 
     volumes:
+      # Crea el directorio antes de levantar: si no existe, Docker lo crea
+      # como root y el usuario del host no podrá escribir dentro.
       - ${PROJECTS_DIR:-./projects}:/workspaces
